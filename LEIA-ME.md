@@ -62,11 +62,11 @@ Abra http://localhost:3000
 - **Offline:** depois do primeiro login, abre sem internet por até 30 dias. O uso feito offline
   é guardado e enviado ao servidor quando a internet volta.
 
-## Antes de publicar
+## Termos e privacidade
 
-Preencha nos arquivos `public/termos.html` e `public/privacidade.html`:
-`[RAZÃO SOCIAL DA MGEO]`, `[CNPJ]`, `[ENDEREÇO COMPLETO]`, `[E-MAIL DE CONTATO DA MGEO]` e `[CIDADE/UF DA SEDE]`.
-Vale uma revisão do jurídico.
+`public/termos.html` e `public/privacidade.html` já estão preenchidos com os dados da MGEO
+(razão social, CNPJ, endereço, e-mail de contato e foro de Araçatuba/SP).
+Se o texto mudar de forma relevante, troque `TERMOS_VERSAO` em `server/server.js`.
 
 ## Segurança
 

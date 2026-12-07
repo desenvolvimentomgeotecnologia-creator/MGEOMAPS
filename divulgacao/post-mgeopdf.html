@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MGEO PDF – divulgação</title>
+<style>
+  :root { --pine:#102A24; --pine2:#18392F; --pine3:#0A1C18; --signal:#F2C230; --ink:#1B1A10; --txt:#E7F0EC; --mut:#9FB8B0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; height:1350px; overflow:hidden; background:var(--pine); }
+  body { font-family:"Segoe UI", "Segoe UI Variable", system-ui, sans-serif; color:var(--txt); position:relative; }
+  .bg { position:absolute; inset:0;
+        background:
+          radial-gradient(900px 700px at 85% 35%, rgba(242,194,48,.16), transparent 60%),
+          radial-gradient(800px 800px at 0% 100%, #1E4638 0%, transparent 60%),
+          linear-gradient(160deg, var(--pine2) 0%, var(--pine) 45%, var(--pine3) 100%); }
+  .topo { position:absolute; inset:0; opacity:.13; }
+  .logo { position:absolute; left:80px; top:72px; height:64px; }
+  .tag { position:absolute; right:80px; top:84px; padding:10px 20px; border:2px solid rgba(242,194,48,.55); color:var(--signal);
+         border-radius:999px; font-size:22px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+
+  .txt { position:absolute; left:80px; top:220px; width:520px; }
+  .kicker { font-size:26px; font-weight:700; color:var(--signal); letter-spacing:.1em; text-transform:uppercase; margin-bottom:22px; }
+  h1 { font-size:76px; line-height:1.02; font-weight:800; letter-spacing:-.02em; }
+  h1 em { font-style:normal; color:var(--signal); }
+  .sub { margin-top:26px; font-size:29px; line-height:1.35; color:var(--mut); }
+
+  ul { list-style:none; margin-top:40px; display:grid; gap:20px; }
+  li { display:flex; align-items:center; gap:20px; font-size:26px; font-weight:600; }
+  .ic { flex:none; width:62px; height:62px; border-radius:18px; background:rgba(242,194,48,.14); border:1.5px solid rgba(242,194,48,.35);
+        display:grid; place-items:center; }
+  .ic svg { width:32px; height:32px; stroke:var(--signal); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* celular */
+  .phone { position:absolute; right:64px; top:190px; width:390px; height:800px; border-radius:58px; background:#05100D;
+           padding:14px; box-shadow:0 50px 90px rgba(0,0,0,.55), 0 0 0 2px rgba(255,255,255,.08) inset; transform:rotate(4deg); }
+  .screen { position:relative; width:100%; height:100%; border-radius:46px; overflow:hidden; background:#c9c3a4; }
+  .notch { position:absolute; top:12px; left:50%; transform:translateX(-50%); width:110px; height:30px; border-radius:20px; background:#05100D; z-index:5; }
+  .bar { position:absolute; left:0; right:0; top:0; height:118px; padding:58px 22px 0; z-index:4;
+         background:linear-gradient(var(--pine), rgba(16,42,36,.92)); display:flex; align-items:center; gap:12px; }
+  .bar img { height:34px; }
+  .bar b { font-size:19px; font-weight:700; }
+  .bar small { display:block; font-size:13px; color:var(--mut); font-weight:500; }
+  .map { position:absolute; inset:0; }
+  .gps { position:absolute; left:205px; top:430px; width:26px; height:26px; border-radius:50%; background:#2F8CFF; border:4px solid #fff; z-index:3;
+         box-shadow:0 0 0 18px rgba(47,140,255,.22), 0 0 0 40px rgba(47,140,255,.10); }
+  .chip { position:absolute; left:18px; right:18px; bottom:22px; z-index:4; border-radius:22px; background:rgba(255,255,255,.96); color:#10241F;
+          padding:16px 18px; display:flex; align-items:center; gap:14px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .chip .dot { width:44px; height:44px; border-radius:14px; background:var(--pine); display:grid; place-items:center; flex:none; }
+  .chip .dot svg { width:24px; height:24px; stroke:var(--signal); fill:none; stroke-width:2.4; stroke-linecap:round; }
+  .chip b { font-size:17px; display:block; }
+  .chip span { font-size:14px; color:#56706A; }
+  .off { position:absolute; right:18px; top:134px; z-index:4; background:var(--signal); color:var(--ink); font-size:14px; font-weight:800;
+         padding:8px 14px; border-radius:999px; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+
+  /* rodapé */
+  .cta { position:absolute; left:80px; right:80px; bottom:76px; border-radius:36px; background:var(--signal); color:var(--ink);
+         padding:34px 52px 36px; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  .cta small { display:block; font-size:24px; font-weight:700; opacity:.72; margin-bottom:4px; text-transform:uppercase; letter-spacing:.08em; }
+  .cta b { display:block; font-size:58px; font-weight:800; letter-spacing:-.015em; line-height:1.1; }
+  .cta p { margin-top:14px; padding-top:16px; border-top:2px solid rgba(27,26,16,.15); font-size:25px; font-weight:600; }
+  .cta p strong { font-weight:800; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- curvas de nível ao fundo -->
+<svg class="topo" viewBox="0 0 1080 1350" preserveAspectRatio="none">
+  <g fill="none" stroke="#F2C230" stroke-width="2">
+    <path d="M-50 980 C 200 900, 330 1040, 560 960 S 900 860, 1130 930"/>
+    <path d="M-50 1030 C 210 950, 340 1090, 570 1010 S 910 910, 1130 980"/>
+    <path d="M-50 1080 C 220 1000, 350 1140, 580 1060 S 920 960, 1130 1030"/>
+    <path d="M-50 1130 C 230 1050, 360 1190, 590 1110 S 930 1010, 1130 1080"/>
+    <path d="M-50 180 C 180 120, 300 260, 520 200 S 860 90, 1130 150"/>
+    <path d="M-50 130 C 170 70, 290 210, 510 150 S 850 40, 1130 100"/>
+  </g>
+</svg>
+
+<img class="logo" src="../public/img/logo-white.png" alt="MGEO">
+<div class="tag">Grátis</div>
+
+<section class="txt">
+  <p class="kicker">MGEO PDF</p>
+  <h1>Seu mapa no bolso, <em>até sem sinal.</em></h1>
+  <p class="sub">Abra os GeoPDFs da sua área no celular e veja onde você está no talhão.</p>
+  <ul>
+    <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span>GPS em tempo real no mapa</li>
+    <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12a10 10 0 0 1 13 0"/><path d="M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/></svg></span>Funciona offline no campo</li>
+    <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg></span>Lê GeoPDF de qualquer origem</li>
+    <li><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Seus mapas ficam só no aparelho</li>
+  </ul>
+</section>
+
+<!-- celular com o app -->
+<div class="phone">
+  <div class="screen">
+    <div class="notch"></div>
+    <svg class="map" viewBox="0 0 372 792" preserveAspectRatio="xMidYMid slice">
+      <rect width="372" height="792" fill="#B9B48E"/>
+      <!-- talhões -->
+      <g stroke="#F2C230" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M-10 120 L150 140 L130 330 L-10 310 Z" fill="#6F8F4E"/>
+        <path d="M150 140 L320 120 L340 300 L130 330 Z" fill="#88A35A"/>
+        <path d="M320 120 L390 110 L390 300 L340 300 Z" fill="#5E7F45"/>
+        <path d="M-10 310 L130 330 L110 540 L-10 530 Z" fill="#9AAF62"/>
+        <path d="M130 330 L340 300 L360 520 L110 540 Z" fill="#7E9B52"/>
+        <path d="M340 300 L390 300 L390 520 L360 520 Z" fill="#A8B86C"/>
+        <path d="M-10 530 L110 540 L95 800 L-10 800 Z" fill="#6A8A4A"/>
+        <path d="M110 540 L360 520 L380 800 L95 800 Z" fill="#91A95D"/>
+      </g>
+      <!-- linhas de plantio -->
+      <g stroke="rgba(255,255,255,.18)" stroke-width="1.4">
+        <path d="M150 170 L320 150"/><path d="M148 195 L322 175"/><path d="M146 220 L325 200"/><path d="M144 245 L328 225"/><path d="M142 270 L331 250"/><path d="M140 295 L334 275"/>
+        <path d="M128 360 L342 330"/><path d="M126 390 L345 360"/><path d="M124 420 L348 390"/><path d="M122 450 L351 420"/><path d="M120 480 L354 450"/><path d="M118 510 L357 480"/>
+      </g>
+      <!-- estrada -->
+      <path d="M-10 610 C 90 590, 170 650, 260 600 S 360 560, 390 570" stroke="#E9E1C4" stroke-width="9" fill="none"/>
+      <!-- rótulos -->
+      <g font-family="Segoe UI, sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">
+        <text x="230" y="230">T-12</text><text x="60" y="230">T-11</text><text x="60" y="440">T-14</text><text x="290" y="470">T-15</text><text x="230" y="720">T-18</text>
+      </g>
+    </svg>
+    <div class="bar"><img src="../public/icons/icon-192.png" alt=""><div><b>Fazenda Boa Vista</b><small>Talhões 2026 · GeoPDF</small></div></div>
+    <div class="off">● Offline</div>
+    <div class="gps"></div>
+    <div class="chip">
+      <span class="dot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+      <div><b>Você está no talhão T-15</b><span>Precisão do GPS: 3 m</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="cta">
+  <small>Acesse grátis</small>
+  <b>portalmgeo.com.br/mgeopdf</b>
+  <p>Entre com seu usuário do <strong>Portal MGEO</strong> ou crie sua conta em 1 minuto.</p>
+</div>
+</body>
+</html>
