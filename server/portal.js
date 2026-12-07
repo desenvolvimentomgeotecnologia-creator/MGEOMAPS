@@ -11,8 +11,9 @@
  *   SUPABASE_ANON_KEY   chave pública (anon) do Supabase do portal
  */
 const URL_PADRAO = 'https://supabase-supabase.yzw8ui.easypanel.host';
-// chave pública "anon": é a mesma que vai dentro da tela de login do portal (não é segredo)
-const CHAVE_PADRAO = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzA0MTUzNjAwLCJleHAiOjI1MjQ2MDgwMDB9.PiaHog57E3F8P-OqS3TfVfG6i9t_9T78-e5LhO_4Coo';
+// chave pública "anon" atual do portal (a de mgeo/comum/portal.json do serviço de mapas; não é segredo).
+// A chave antiga (iat 1704153600) é recusada pelo Supabase.
+const CHAVE_PADRAO = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2Mjk0MTIyLCJleHAiOjIxMTE2NTQxMjJ9.Z-T42fU8kmDdWD_XYPhkBk33GMhCjkeBypncK1YhJWI';
 
 const ligado = String(process.env.PORTAL_LOGIN || '1') !== '0';
 const base = () => String(process.env.SUPABASE_URL || URL_PADRAO).replace(/\/+$/, '');
@@ -41,7 +42,9 @@ async function entrar(email, senha){
       body: JSON.stringify({ email, password: senha })
     });
   } catch (e) { return { ok: false, falha: true, motivo: 'portal sem resposta: ' + e.message }; }
-  if (r.status === 400 || r.status === 401 || r.status === 422) return { ok: false, motivo: 'senha do portal incorreta' };
+  if (r.status === 400 || r.status === 422) return { ok: false, motivo: 'senha do portal incorreta' };
+  // 401 aqui é o Supabase recusando a CHAVE do app (não a senha): avisa no log em vez de dizer "senha incorreta"
+  if (r.status === 401) return { ok: false, falha: true, motivo: 'chave (SUPABASE_ANON_KEY) recusada pelo portal' };
   if (!r.ok) return { ok: false, falha: true, motivo: 'portal respondeu ' + r.status };
   const s = await r.json().catch(() => null);
   const u = s && s.user;
