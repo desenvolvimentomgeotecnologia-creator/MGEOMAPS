@@ -67,4 +67,25 @@ async function entrar(email, senha){
   return { ok: true, id: u.id, email: String(u.email || email).toLowerCase(), nome, papel: String(pf.papel || '') };
 }
 
-module.exports = { entrar, gerencial, ligado };
+/* Esqueci minha senha, igual ao Portal MGEO: o Supabase do portal manda o e-mail
+ * (remetente nao-responda@mgeotecnologia.com) com o link para criar a nova senha no portal.
+ * Devolve { ok:true } ou { ok:false, motivo, espera? } */
+const VOLTA_PADRAO = 'https://portalmgeo.com.br/';
+async function recuperar(email){
+  if (!ligado || !email) return { ok: false, motivo: 'desligado' };
+  const volta = process.env.PORTAL_URL || VOLTA_PADRAO;
+  let r;
+  try {
+    r = await pedir('/auth/v1/recover?redirect_to=' + encodeURIComponent(volta), {
+      method: 'POST',
+      headers: { apikey: chave(), 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email })
+    });
+  } catch (e) { return { ok: false, motivo: 'portal sem resposta: ' + e.message }; }
+  if (r.ok) return { ok: true };
+  if (r.status === 429) return { ok: false, espera: true, motivo: 'portal: muitos pedidos (429)' };
+  const t = await r.text().catch(() => '');
+  return { ok: false, motivo: 'portal respondeu ' + r.status + ' ' + t.slice(0, 200) };
+}
+
+module.exports = { entrar, recuperar, gerencial, ligado };

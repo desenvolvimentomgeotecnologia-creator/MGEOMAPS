@@ -307,7 +307,7 @@
     B.innerHTML = `<div class="g-grid2">
       ${card('Cadastros', `<div class="row"><div>Liberar novos cadastros automaticamente<small>Desligado: cada conta nova fica pendente até um ADM liberar</small></div>
         <label class="switch"><input type="checkbox" id="cfAuto" ${cfg.auto_aprovar ? 'checked' : ''}><span></span></label></div>
-        <div class="row"><div>Recuperação de senha por e-mail<small>${cfg.email_configurado ? 'Ligada: o cliente recebe o código no e-mail' : 'Desligada: configure o SMTP no servidor. Até lá, gere a senha pelo painel.'}</small></div><span class="tag ${cfg.email_configurado ? 'ok' : 'pend'}">${cfg.email_configurado ? 'Ativa' : 'Inativa'}</span></div>
+        <div class="row"><div>Recuperação de senha por e-mail<small>${cfg.email_configurado ? 'Ligada: o cliente recebe o código no e-mail' : 'Usuários do Portal MGEO recebem o link do portal. Para o cadastro próprio, configure o SMTP do nao-responda@ no servidor; até lá, gere a senha pelo painel.'}</small></div><span class="tag ${cfg.email_configurado ? 'ok' : 'pend'}">${cfg.email_configurado ? 'Ativa' : 'Inativa'}</span></div>
         <a class="btn btn-ghost" href="api/admin/export.csv" download style="margin-top:12px">⬇ Exportar todos os usuários (CSV)</a>`)}
       ${card('Criar usuário', `<p class="hint">O usuário entra com o e-mail e a senha gerada e pode trocá-la em Minha conta.</p>
         <label class="field"><span>Nome completo</span><input class="input" id="nwNome" maxlength="80"></label>

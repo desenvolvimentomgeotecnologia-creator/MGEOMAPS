@@ -93,8 +93,7 @@
       body.querySelector('#liPass').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
     },
     forgot(){
-      view(`${back('login')}<h2>Recuperar senha</h2><p class="sub">Digite o e-mail do cadastro. Vamos enviar um código de 6 números para criar uma nova senha.</p>
-        <p class="sub">Entra com o usuário do Portal MGEO? Recupere a senha no <a href="https://portalmgeo.com.br/" target="_blank" rel="noopener">Portal MGEO</a>.</p>
+      view(`${back('login')}<h2>Recuperar senha</h2><p class="sub">Digite o e-mail do cadastro. Vamos enviar um e-mail de <b>nao-responda@mgeotecnologia.com</b> para você criar uma nova senha.</p>
         <label class="field"><span>E-mail</span><input class="input" id="fgMail" type="email" inputmode="email" autocomplete="username" maxlength="190"></label>
         <div class="err" id="fgErr"></div>
         <button class="btn btn-primary wide" id="fgGo">Enviar código</button>`);
@@ -103,9 +102,17 @@
       go.onclick = async () => {
         const email = m.value.trim(); if (!email) return err.textContent = 'Digite o seu e-mail.';
         busyBtn(go, true, 'Enviando…'); err.textContent = '';
-        try { await api('/auth/forgot', { method:'POST', body:{ email } }); resetEmail = email; routes.reset(); }
+        try {
+          const r = await api('/auth/forgot', { method:'POST', body:{ email } }); resetEmail = email;
+          if (r && r.via === 'portal') routes.resetPortal(); else routes.reset();
+        }
         catch(e){ err.textContent = msg(e); busyBtn(go, false, 'Enviar código'); }
       };
+    },
+    resetPortal(){
+      view(`${back('forgot')}<h2>Confira seu e-mail</h2><p class="sub">Se <b>${h(resetEmail)}</b> tiver usuário no Portal MGEO, chega em instantes um e-mail de <b>nao-responda@mgeotecnologia.com</b> com o link para criar uma nova senha. Confira também a caixa de spam.</p>
+        <p class="sub">Depois de criar a nova senha, volte aqui e entre com ela: a senha do MGEO PDF é a mesma do Portal MGEO.</p>
+        <button class="btn btn-primary wide" data-go="login">Voltar para entrar</button>`);
     },
     reset(){
       view(`${back('forgot')}<h2>Nova senha</h2><p class="sub">Se <b>${h(resetEmail)}</b> tiver cadastro, o código chega em instantes. Confira também a caixa de spam.</p>

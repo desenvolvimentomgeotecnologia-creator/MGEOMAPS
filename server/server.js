@@ -95,6 +95,8 @@ function limite(chave, max, janelaMs){
 setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (v.ate < t) hits.delete(k); }, 60e3).unref();
 
 /* e-mail */
+// remetente dos e-mails do app: o mesmo do Portal MGEO (nao-responda@), a não ser que SMTP_FROM diga outro
+const REMETENTE = process.env.SMTP_FROM || `"MGEO PDF" <${process.env.SMTP_USER || 'nao-responda@mgeotecnologia.com'}>`;
 const mailer = process.env.SMTP_HOST ? nodemailer.createTransport({
   host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT || 587,
   secure: String(process.env.SMTP_SECURE || '') === 'true' || +process.env.SMTP_PORT === 465,
@@ -272,19 +274,33 @@ api.post('/auth/logout', (req, res) => {
 
 api.get('/auth/me', auth, (req, res) => res.json({ user: publico(req.user) }));
 
-/* esqueci a senha: código de 6 números por e-mail */
+/* esqueci a senha:
+ *  - cadastro próprio do MGEO PDF: código de 6 números por e-mail (SMTP do app, remetente nao-responda@)
+ *  - usuário do Portal MGEO (ou e-mail sem cadastro no app): o próprio portal manda o link de nova senha,
+ *    igual ao "Esqueci minha senha" do portal (Supabase, remetente nao-responda@mgeotecnologia.com) */
 api.post('/auth/forgot', async (req, res) => {
   const email = str((req.body || {}).email, 190).toLowerCase();
-  if (!mailer) return res.status(503).json({ erro: 'Recuperação por e-mail indisponível. Fale com a equipe MGEO para redefinir sua senha.', code: 'sem_email' });
+  if (!emailOk(email)) return res.status(400).json({ erro: 'Digite um e-mail válido.' });
   if (!limite('fg:' + email, 3, 3600e3) || !limite('fgip:' + ip(req), 15, 3600e3)) return res.status(429).json({ erro: 'Muitos pedidos. Tente de novo em 1 hora.' });
-  const u = emailOk(email) ? db.prepare('SELECT * FROM users WHERE email = ?').get(email) : null;
-  if (u && u.status !== 'bloqueado' && !u.portal_id){ // usuário do portal recupera a senha no próprio portal
+  const u = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  if (!u || u.portal_id){
+    if (!portal.ligado) return res.json({ ok: true });
+    const p = await portal.recuperar(email);
+    if (!p.ok){
+      console.warn(`[MGEO] esqueci a senha pelo Portal MGEO não enviado (${email}): ${p.motivo}`);
+      if (p.espera) return res.status(429).json({ erro: 'Um e-mail acabou de ser enviado. Aguarde 1 minuto para pedir outro.' });
+      return res.status(502).json({ erro: 'Não foi possível enviar o e-mail agora. Tente de novo em instantes.' });
+    }
+    return res.json({ ok: true, via: 'portal' });
+  }
+  if (!mailer) return res.status(503).json({ erro: 'Recuperação por e-mail indisponível. Fale com a equipe MGEO para redefinir sua senha.', code: 'sem_email' });
+  if (u.status !== 'bloqueado'){
     const codigo = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
     db.prepare('UPDATE resets SET usado = 1 WHERE user_id = ?').run(u.id);
     db.prepare('INSERT INTO resets (user_id, code_hash, expira_em) VALUES (?, ?, ?)').run(u.id, sha256(u.id + ':' + codigo), new Date(Date.now() + 15 * 60e3).toISOString());
     try {
       await mailer.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER, to: u.email, subject: `${codigo} é o seu código do MGEO PDF`,
+        from: REMETENTE, to: u.email, subject: `${codigo} é o seu código do MGEO PDF`,
         text: `Olá, ${u.nome.split(' ')[0]}!\n\nSeu código para criar uma nova senha no MGEO PDF é: ${codigo}\n\nEle vale por 15 minutos. Se não foi você, ignore este e-mail.\n\nMGEO Tecnologia`,
         html: `<div style="font-family:Arial,sans-serif;max-width:480px"><p>Olá, ${u.nome.split(' ')[0].replace(/[<>&]/g, '')}!</p><p>Seu código para criar uma nova senha no <b>MGEO PDF</b> é:</p><p style="font-size:30px;font-weight:bold;letter-spacing:6px">${codigo}</p><p>Ele vale por 15 minutos. Se não foi você, ignore este e-mail.</p><p style="color:#777">MGEO Tecnologia</p></div>`
       });

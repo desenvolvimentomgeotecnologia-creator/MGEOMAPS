@@ -18,7 +18,9 @@ Dockerfile  pronto para o EasyPanel
    - **Build:** Dockerfile (o EasyPanel detecta sozinho).
 3. **Environment** (variáveis): copie do `.env.example` e preencha:
    - `ADMIN_SEED_PASSWORD` = senha inicial dos ADMs benati@ e lucas@ (use uma senha forte).
-   - `SMTP_*` = dados do e-mail da empresa, para o “Esqueci minha senha” funcionar.
+   - `SMTP_*` = dados do e-mail **nao-responda@mgeotecnologia.com** (o mesmo SMTP configurado no
+     Supabase do Portal MGEO), para o “Esqueci minha senha” de quem tem cadastro próprio no app.
+     Usuários do Portal MGEO não dependem disso: o próprio portal manda o link de nova senha.
 4. **Mounts → Add Volume:** nome `mgeo-data`, caminho **`/data`**.
    ⚠️ Sem isso, o banco de dados é apagado a cada atualização.
 5. **Domains:** adicione o domínio (ex.: `pdf.mgeotecnologia.com`), porta **3000**.
@@ -52,6 +54,10 @@ Abra http://localhost:3000
   - Na primeira entrada pelo portal, a pessoa ganha (ou tem vinculado pelo e-mail) um cadastro no
     MGEO PDF, para as estatísticas. A partir daí vale só a senha do portal, que se troca no portal.
   - No log aparece `[MGEO] login pelo Portal MGEO: email (papel ...)`.
+  - **Esqueci minha senha:** para usuário do portal (ou e-mail sem cadastro no app), o app pede ao
+    Supabase do portal o mesmo e-mail do “Esqueci minha senha” do portal, enviado por
+    nao-responda@mgeotecnologia.com, com o link para criar a nova senha em portalmgeo.com.br
+    (outro endereço: variável `PORTAL_URL`). Quem tem cadastro próprio recebe o código de 6 números.
   - O “Criar conta” do app continua aberto para quem não tem usuário no portal.
 - **ADM ao entrar escolhe:** Modo gerencial ou Modo MGEO PDF (e pode trocar a qualquer hora).
 - **Modo gerencial:** usuários, novos cadastros, ativos por dia/semana/mês, acessos, tempo de uso,
